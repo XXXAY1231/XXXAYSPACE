@@ -2,104 +2,8 @@ import { expect, test } from "@playwright/test";
 import { resolveUmamiOptions, umamiConfig } from "../../src/config/umamiConfig";
 import type { UmamiConfig } from "../../src/types/umamiConfig";
 
-const resolvedUmami = resolveUmamiOptions(umamiConfig);
-const umamiEnabled = resolvedUmami !== null;
+const umamiEnabled = resolveUmamiOptions(umamiConfig) !== null;
 const POST_PATH = "/garden/site-start/";
-
-function getShareApi(shareUrl: string) {
-	const url = new URL(shareUrl);
-	const parts = url.pathname.split("/").filter(Boolean);
-	const shareIndex = parts.indexOf("share");
-	if (shareIndex < 0 || shareIndex >= parts.length - 1) {
-		throw new Error(`Invalid Umami share URL: ${shareUrl}`);
-	}
-	const prefix = parts.slice(0, shareIndex).join("/");
-	return {
-		apiBase: `${url.origin}${prefix ? `/${prefix}` : ""}/api`,
-		shareId: parts[shareIndex + 1],
-	};
-}
-
-const SHARE_API = resolvedUmami?.shareUrl
-	? getShareApi(resolvedUmami.shareUrl)
-	: null;
-const CORS_HEADERS = {
-	"access-control-allow-origin": "*",
-	"access-control-allow-headers": "*",
-	"access-control-allow-methods": "GET, OPTIONS",
-};
-
-type Box = { x: number; y: number; width: number; height: number } | null;
-
-function expectStableBox(before: Box, after: Box) {
-	expect(before).not.toBeNull();
-	expect(after).not.toBeNull();
-	expect(after?.x).toBeCloseTo(before?.x ?? 0, 4);
-	expect(after?.y).toBeCloseTo(before?.y ?? 0, 4);
-	expect(after?.width).toBeCloseTo(before?.width ?? 0, 4);
-	expect(after?.height).toBeCloseTo(before?.height ?? 0, 4);
-}
-
-async function mockUmamiApi(page: import("@playwright/test").Page) {
-	if (!SHARE_API) throw new Error("Umami share URL is not configured");
-	let releaseStats: (() => void) | undefined;
-	const statsGate = new Promise<void>((resolve) => {
-		releaseStats = resolve;
-	});
-
-	await page.route(`${SHARE_API.apiBase}/**`, async (route) => {
-		if (route.request().method() === "OPTIONS") {
-			await route.fulfill({ status: 204, headers: CORS_HEADERS });
-			return;
-		}
-		const requestUrl = new URL(route.request().url());
-		if (requestUrl.pathname.endsWith(`/share/${SHARE_API.shareId}`)) {
-			await route.fulfill({
-				status: 200,
-				headers: { ...CORS_HEADERS, "content-type": "application/json" },
-				body: JSON.stringify({
-					websiteId: "website-test",
-					token: "test-token",
-				}),
-			});
-			return;
-		}
-
-		if (requestUrl.pathname.endsWith("/websites/website-test/stats")) {
-			await statsGate;
-			await route.fulfill({
-				status: 200,
-				headers: { ...CORS_HEADERS, "content-type": "application/json" },
-				body: JSON.stringify({
-					pageviews: 98_765,
-					visitors: 3_210,
-					visits: 4_321,
-				}),
-			});
-			return;
-		}
-
-		await route.abort();
-	});
-
-	return () => releaseStats?.();
-}
-
-async function waitForVisualReady(page: import("@playwright/test").Page) {
-	await page.waitForLoadState("load");
-	await page.waitForFunction(() =>
-		getComputedStyle(document.documentElement)
-			.getPropertyValue("--mc-primary")
-			.trim()
-			.startsWith("#"),
-	);
-	await page.waitForFunction(() =>
-		[...document.querySelectorAll(".onload-animation")].every((element) => {
-			if ((element as HTMLElement).offsetParent === null) return true;
-			return getComputedStyle(element).opacity === "1";
-		}),
-	);
-}
 
 test.describe("Umami analytics", () => {
 	test.beforeEach(async ({ page }) => {
@@ -161,7 +65,7 @@ test.describe("Umami analytics", () => {
 			}
 		});
 
-		await page.goto(POST_PATH, { waitUntil: "domcontentloaded" });
+		await page.goto("/", { waitUntil: "domcontentloaded" });
 		await page.waitForTimeout(500);
 
 		await expect(page.locator("[data-shirone-umami]")).toHaveCount(0);
@@ -175,131 +79,40 @@ test.describe("Umami analytics", () => {
 		expect(await page.evaluate(() => Boolean(window.oddmisc))).toBe(false);
 	});
 
-	for (const viewport of [
-		{ name: "desktop", width: 1280, height: 900 },
-		{ name: "mobile", width: 390, height: 844 },
-	]) {
-		test(`enabled ${viewport.name} UI is SSR-visible and stable while values load`, async ({
-			page,
-		}) => {
-			test.skip(
-				!umamiEnabled,
-				"Enable Umami with the documented local test URL to run this assertion",
-			);
-			await page.setViewportSize(viewport);
-			await page.addInitScript(() => {
-				localStorage.clear();
-				const target = window as Window & {
-					__shironeCaptureLayoutShift?: boolean;
-					__shironeUmamiLayoutShift?: number;
-				};
-				target.__shironeUmamiLayoutShift = 0;
-				new PerformanceObserver((list) => {
-					if (!target.__shironeCaptureLayoutShift) return;
-					for (const entry of list.getEntries()) {
-						const shift = entry as PerformanceEntry & {
-							hadRecentInput: boolean;
-							value: number;
-						};
-						if (!shift.hadRecentInput) {
-							target.__shironeUmamiLayoutShift =
-								(target.__shironeUmamiLayoutShift ?? 0) + shift.value;
-						}
-					}
-				}).observe({ type: "layout-shift", buffered: true });
-			});
-			const releaseStats = await mockUmamiApi(page);
-
-			await page.goto(POST_PATH, { waitUntil: "domcontentloaded" });
-			const stats = page.locator(
-				`[data-shirone-umami][data-umami-path="${POST_PATH}"]`,
-			);
-			await expect(stats).toBeVisible();
-			await expect(stats.locator("[data-shirone-umami-pageviews]")).toHaveText(
-				"--",
-			);
-			await expect(stats.locator("[data-shirone-umami-visits]")).toHaveText(
-				"--",
-			);
-			await waitForVisualReady(page);
-
-			const before = await stats.boundingBox();
-			await page.evaluate(() => {
-				(
-					window as Window & {
-						__shironeCaptureLayoutShift?: boolean;
-						__shironeUmamiLayoutShift?: number;
-					}
-				).__shironeCaptureLayoutShift = true;
-			});
-			releaseStats();
-			await expect(stats).toHaveAttribute("data-umami-loaded", "true");
-			await expect(
-				stats.locator("[data-shirone-umami-display]"),
-			).toHaveAttribute("aria-busy", "false");
-			await expect(
-				stats.locator("[data-shirone-umami-pageviews]"),
-			).toHaveAttribute("title", "98765");
-			await expect(
-				stats.locator("[data-shirone-umami-visits]"),
-			).toHaveAttribute("title", "4321");
-			await page.evaluate(() => new Promise(requestAnimationFrame));
-			const after = await stats.boundingBox();
-
-			expectStableBox(before, after);
-			expect(
-				await page.evaluate(
-					() =>
-						(window as Window & { __shironeUmamiLayoutShift?: number })
-							.__shironeUmamiLayoutShift ?? 0,
-				),
-			).toBe(0);
-		});
-	}
-
-	test("homepage traffic stats live only in the site info card", async ({
+	test("homepage keeps traffic stats in the site info card and articles show none", async ({
 		page,
 	}) => {
 		test.skip(
 			!umamiEnabled,
-			"Enable Umami with the documented local test URL to run this assertion",
+			"Enable Umami with a valid shareUrl to run this assertion",
 		);
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto("/", { waitUntil: "domcontentloaded" });
+
 		await expect(page.locator(".m3-profile [data-shirone-umami]")).toHaveCount(
 			0,
 		);
 		const card = page.locator(".m3-site-info");
 		await expect(card).toHaveAttribute("data-shirone-umami", "");
+		await expect(card.locator("[data-shirone-umami-visitors]")).toBeVisible();
+		await expect(card.locator("[data-shirone-umami-pageviews]")).toBeVisible();
 		await expect(
-			card.locator("[data-shirone-umami-visitors]"),
-		).toBeVisible();
-		await expect(
-			card.locator("[data-shirone-umami-pageviews]"),
-		).toBeVisible();
-	});
+			page.locator('script[src="https://cloud.umami.is/script.js"]'),
+		).toHaveCount(1);
 
-	test("enabled runtime loads article stats after Swup navigation", async ({
-		page,
-	}) => {
-		test.skip(
-			!umamiEnabled,
-			"Enable Umami with the documented local test URL to run this assertion",
-		);
-		await page.addInitScript(() => localStorage.clear());
-		const releaseStats = await mockUmamiApi(page);
-		releaseStats();
-		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.goto(POST_PATH, { waitUntil: "domcontentloaded" });
+		await expect(
+			page.locator("#swup-container [data-shirone-umami]"),
+		).toHaveCount(0);
+		await expect(page.locator("#swup-container")).not.toContainText("页面浏览");
+
+		await page.goto("/", { waitUntil: "networkidle" });
 		await page.waitForFunction(() => Boolean(window.swup?.navigate));
 		await page.evaluate((path) => window.swup?.navigate(path), POST_PATH);
 		await expect(page).toHaveURL(/\/garden\/site-start\/?$/);
-
-		const articleStats = page.locator(
-			`[data-shirone-umami][data-umami-path="${POST_PATH}"]`,
-		);
-		await expect(articleStats).toHaveAttribute("data-umami-loaded", "true");
 		await expect(
-			articleStats.locator("[data-shirone-umami-pageviews]"),
-		).toHaveAttribute("title", "98765");
+			page.locator("#swup-container [data-shirone-umami]"),
+		).toHaveCount(0);
+		await expect(page.locator("#swup-container")).not.toContainText("页面浏览");
 	});
 });
