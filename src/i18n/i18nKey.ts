@@ -209,6 +209,11 @@ enum I18nKey {
 	statsDaysAgo = "statsDaysAgo",
 	profileStatsPageViews = "profileStatsPageViews",
 	profileStatsVisits = "profileStatsVisits",
+	siteInfo = "siteInfo",
+	siteInfoPosts = "siteInfoPosts",
+	siteInfoVisitors = "siteInfoVisitors",
+	siteInfoPageViews = "siteInfoPageViews",
+	siteInfoUpdated = "siteInfoUpdated",
 
 	calendar = "calendar",
 	calendarBackToday = "calendarBackToday",

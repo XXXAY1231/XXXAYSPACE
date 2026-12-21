@@ -59,6 +59,7 @@ shareUrl: https://your-umami-instance.com/share/<shareId>
 - 仅当 `enable: true` 且 `shareUrl` 有效时才注入 oddmisc 运行时与统计 UI
 - UI 由 SSR 直接输出稳定数值槽，异步数据只替换槽内文本，不改变布局
 - 官方 Umami 采集脚本仅在 `websiteId` 与 `scriptUrl` 都有效时加载
+- 配置 `shareUrl` 后，首页「网站信息」卡片会用同一份站点统计缓存填入本站访客数与本站总浏览量；未配置时这两项显示 `—` 且不产生任何统计请求
 
 ## 客户端 API
 

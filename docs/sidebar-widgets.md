@@ -15,6 +15,7 @@ SideBar 通过 `src/config/sidebarConfig.ts` 中的 `components` 数组动态编
 | type | 组件 | 默认 slot | 职责与呈现 |
 |---|---|---|---|
 | `profile` | `Profile` | top | 博主资料卡片（头像 + 名字 + 简介 + 社交链接） |
+| `siteInfo` | `SiteInfo` | top | 网站信息卡片（文章数目、本站访客数、本站总浏览量、最后更新） |
 | `categories` | `Categories` | sticky | 分类列表（按文章数降序，支持 `collapseAfter`） |
 | `tags` | `Tags` | sticky | 标签列表（按文章数降序，支持 `collapseAfter`） |
 | `series` | `Series` | sticky | 系列列表（按最近更新排序，支持 `collapseAfter`；受 `seriesConfig.enable` 控制） |
@@ -48,6 +49,13 @@ interface SidebarWidgetBase {
 - **数据源**：`src/config/profileConfig.ts` 中的 `profileConfig`；
 - **渲染**：头像（`Avatar` 原子）、博主名、简介与社交链接（`IconButton` 原子 + `Tooltip` 原子）；
 - **页面范围**：全页面通用，通常置于主栏 `slot: "top"` 顶部。
+
+### 2.1 SiteInfo — 网站信息卡片
+
+- **数据源**：文章数目与最后更新来自 `getSiteStats`；配置 Umami 公开分享统计（`umamiConfig.shareUrl`）后，本站访客数与本站总浏览量由 `UmamiRuntime` 用同一份站点缓存填入（分别对应 `visitors` 与 `pageviews`）；
+- **渲染**：`Card` + `Icon` + 语义化 `<dl>`，标题带图标，数值右对齐并使用完整数字（不做 compact 缩写）；最后更新在浏览器端按本地日界相对化为「今天 / 昨天 / N 天前」；
+- **未配置 Umami**：访客与浏览量显示 `—`，不加载统计运行时、不发出请求；卡片本身仍 SSR 直出，文章数与最后更新正常可用；
+- **页面范围**：本仓库在 `src/config/sidebarConfig.ts` 中把该条目放在 `profile` 之后并使用 `pages: ["home"]`，因此仅首页显示在头像卡片下方；Swup 站内导航后由 SideBar 的页面过滤自动隐藏/恢复。
 
 ---
 

@@ -218,6 +218,11 @@ export const ko: Translation = {
 	[Key.statsDaysAgo]: "{days}일 전",
 	[Key.profileStatsPageViews]: "페이지 조회",
 	[Key.profileStatsVisits]: "방문",
+	[Key.siteInfo]: "사이트 정보",
+	[Key.siteInfoPosts]: "게시물 수",
+	[Key.siteInfoVisitors]: "사이트 방문자 수",
+	[Key.siteInfoPageViews]: "전체 페이지뷰",
+	[Key.siteInfoUpdated]: "마지막 업데이트",
 
 	[Key.calendar]: "캘린더",
 	[Key.calendarBackToday]: "오늘로 돌아가기",

@@ -114,6 +114,10 @@
 			}
 		}
 
+		function formatExactCount(value) {
+			return String(Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : 0);
+		}
+
 		function schedule() {
 			if (scheduled) return;
 			scheduled = true;
@@ -163,25 +167,42 @@
 						const pageViews = Number.isFinite(stats.pageviews)
 							? stats.pageviews
 							: 0;
+						const visitors = Number.isFinite(stats.visitors)
+							? stats.visitors
+							: 0;
 						const visits = Number.isFinite(stats.visits) ? stats.visits : 0;
 						const pageViewsDisplay = root.querySelector(
 							"[data-shirone-umami-pageviews]",
 						);
+						const visitorsDisplay = root.querySelector(
+							"[data-shirone-umami-visitors]",
+						);
 						const visitsDisplay = root.querySelector(
 							"[data-shirone-umami-visits]",
 						);
+						const secondaryDisplay = visitorsDisplay ?? visitsDisplay;
 						const display = root.querySelector(
 							"[data-shirone-umami-display]",
 						);
-						if (!pageViewsDisplay || !visitsDisplay || !display) {
+						if (!pageViewsDisplay || !secondaryDisplay || !display) {
 							delete root.dataset.umamiLoaded;
 							return;
 						}
 
-						pageViewsDisplay.textContent = formatCount(pageViews);
+						const formatValue =
+							root.dataset.shironeUmamiFormat === "exact"
+								? formatExactCount
+								: formatCount;
+						pageViewsDisplay.textContent = formatValue(pageViews);
 						pageViewsDisplay.setAttribute("title", String(pageViews));
-						visitsDisplay.textContent = formatCount(visits);
-						visitsDisplay.setAttribute("title", String(visits));
+						if (visitorsDisplay) {
+							visitorsDisplay.textContent = formatValue(visitors);
+							visitorsDisplay.setAttribute("title", String(visitors));
+						}
+						if (visitsDisplay) {
+							visitsDisplay.textContent = formatValue(visits);
+							visitsDisplay.setAttribute("title", String(visits));
+						}
 						display.setAttribute("aria-busy", "false");
 						root.dataset.umamiLoaded = "true";
 					} catch {

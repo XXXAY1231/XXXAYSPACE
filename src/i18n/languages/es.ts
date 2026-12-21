@@ -221,6 +221,11 @@ export const es: Translation = {
 	[Key.statsDaysAgo]: "hace {days} días",
 	[Key.profileStatsPageViews]: "Vistas",
 	[Key.profileStatsVisits]: "Visitas",
+	[Key.siteInfo]: "Información del sitio",
+	[Key.siteInfoPosts]: "Artículos",
+	[Key.siteInfoVisitors]: "Visitantes del sitio",
+	[Key.siteInfoPageViews]: "Vistas totales",
+	[Key.siteInfoUpdated]: "Última actualización",
 
 	[Key.calendar]: "Calendario",
 	[Key.calendarBackToday]: "Volver a hoy",

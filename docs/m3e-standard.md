@@ -326,6 +326,7 @@ variables.styl  --mc-* → 语义令牌（--primary、--surface-container-low…
 | `src/components/molecules/MomentCard.svelte` | 动态卡片（正文 + 画廊挂载点），见 `docs/common-components.md` |
 | `src/components/molecules/MomentGallery.svelte` | 动态图片画廊（网格 + 内联查看器两段式，编程式 Fancybox 灯箱） |
 | `src/components/molecules/Announcement.astro` | 公告侧栏 widget（Banner round，内容源 `announcementConfig`），见 `docs/common-components.md` §3.1 |
+| `src/components/molecules/SiteInfo.astro` | 网站信息侧栏 widget（图标标题 + 四行键值；文章数与最后更新 SSR 直出，访客与浏览量可选由 UmamiRuntime 原值填入），见 `docs/sidebar-widgets.md` §2.1 |
 | `src/components/molecules/LastUpdatedNotice.astro` | 文章最后更新提示（SSR 语义化日期 + UTC 日历天数），由 `src/utils/last-updated-notice.ts` 在首屏及 Swup 换页后校正 |
 | `src/components/molecules/ArticleDiscoveryItem.astro` | 文章内部延伸阅读链接行：使用 AccentBar、SSR 图标与整行状态层，按主题关联/稳定随机轨道映射 primary/tertiary 语义角色，无嵌套 Card、无客户端水合 |
 | `src/components/molecules/Series.astro` | 系列列表侧栏 widget（WidgetLayout + 复用 `CategoryList`，按最近更新排序，受 `seriesConfig.enable` 门控），见 `docs/sidebar-widgets.md` 第 11 节 |

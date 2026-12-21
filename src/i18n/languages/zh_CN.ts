@@ -211,6 +211,11 @@ export const zh_CN: Translation = {
 	[Key.statsDaysAgo]: "{days} 天前",
 	[Key.profileStatsPageViews]: "页面浏览",
 	[Key.profileStatsVisits]: "访问次数",
+	[Key.siteInfo]: "网站信息",
+	[Key.siteInfoPosts]: "文章数目",
+	[Key.siteInfoVisitors]: "本站访客数",
+	[Key.siteInfoPageViews]: "本站总浏览量",
+	[Key.siteInfoUpdated]: "最后更新",
 
 	[Key.calendar]: "日历",
 	[Key.calendarBackToday]: "回到今天",
@@ -374,4 +379,3 @@ export const zh_CN: Translation = {
 	[Key.searchFailed]: "搜索索引暂不可用，已尝试本地内容检索。",
 	[Key.projectBackground]: "项目概述",
 };
-

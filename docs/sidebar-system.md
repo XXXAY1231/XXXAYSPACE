@@ -183,6 +183,7 @@ export const sidebarConfig: SidebarConfig = {
 | type | 组件 | 数据源 | 标题外壳 | 专属配置 |
 |---|---|---|---|---|
 | `profile` | `Profile`（organisms） | `profileConfig` | 无（自带头像卡） | — |
+| `siteInfo` | `SiteInfo` | `getSiteStats`；访客/浏览量可选读 Umami 公开统计 | 无（自有信息卡） | —（本仓库限定 `pages: ["home"]`，紧随 `profile`） |
 | `categories` | `Categories` | `getCategoryList` | `WidgetLayout` | `collapseAfter?`（默认 5） |
 | `tags` | `Tags` | `getTagList` | `WidgetLayout` | `collapseAfter?`（默认 20） |
 | `series` | `Series` | `getSeriesCatalog` + `getListedPostsList` | `WidgetLayout` | `collapseAfter?`（默认 5）；受 `seriesConfig.enable` 控制，无系列实体时不渲染 |

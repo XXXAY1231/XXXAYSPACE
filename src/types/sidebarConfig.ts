@@ -109,6 +109,16 @@ export interface AnnouncementWidget {
 	pages?: SidebarPage[];
 }
 
+/** 网站信息（文章数、站点访客、总浏览量与最后更新） */
+export interface SiteInfoWidget {
+	type: "siteInfo";
+	enable: boolean;
+	slot: SidebarWidgetSlot;
+	column?: SidebarColumn;
+	/** 限定显示的页面，省略或空数组表示所有页面 */
+	pages?: SidebarPage[];
+}
+
 /** 站点统计（数据自动汇总：文章/动态/分类/标签/总字数/运行天数） */
 export interface StatsWidget {
 	type: "stats";
@@ -156,6 +166,7 @@ export type SidebarWidget =
 	| TagsWidget
 	| SeriesWidget
 	| AnnouncementWidget
+	| SiteInfoWidget
 	| StatsWidget
 	| CalendarWidget
 	| TocWidget

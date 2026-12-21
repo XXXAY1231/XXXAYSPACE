@@ -211,6 +211,11 @@ export const zh_TW: Translation = {
 	[Key.statsDaysAgo]: "{days} 天前",
 	[Key.profileStatsPageViews]: "頁面瀏覽",
 	[Key.profileStatsVisits]: "訪問次數",
+	[Key.siteInfo]: "網站資訊",
+	[Key.siteInfoPosts]: "文章數目",
+	[Key.siteInfoVisitors]: "本站訪客數",
+	[Key.siteInfoPageViews]: "本站總瀏覽量",
+	[Key.siteInfoUpdated]: "最後更新",
 
 	[Key.calendar]: "日曆",
 	[Key.calendarBackToday]: "回到今天",

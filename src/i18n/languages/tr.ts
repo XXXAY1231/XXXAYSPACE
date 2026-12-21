@@ -221,6 +221,11 @@ export const tr: Translation = {
 	[Key.statsDaysAgo]: "{days} gün önce",
 	[Key.profileStatsPageViews]: "Sayfa görüntüleme",
 	[Key.profileStatsVisits]: "Ziyaret",
+	[Key.siteInfo]: "Site bilgileri",
+	[Key.siteInfoPosts]: "Yazı sayısı",
+	[Key.siteInfoVisitors]: "Site ziyaretçileri",
+	[Key.siteInfoPageViews]: "Toplam sayfa görüntüleme",
+	[Key.siteInfoUpdated]: "Son güncelleme",
 
 	[Key.calendar]: "Takvim",
 	[Key.calendarBackToday]: "Bugüne dön",

@@ -2,9 +2,32 @@ import { expect, test } from "@playwright/test";
 import { resolveUmamiOptions, umamiConfig } from "../../src/config/umamiConfig";
 import type { UmamiConfig } from "../../src/types/umamiConfig";
 
-const umamiEnabled = resolveUmamiOptions(umamiConfig) !== null;
-const TEST_API_PATTERN = "http://127.0.0.1:4321/api/**";
-const POST_PATH = "/posts/guide/";
+const resolvedUmami = resolveUmamiOptions(umamiConfig);
+const umamiEnabled = resolvedUmami !== null;
+const POST_PATH = "/garden/site-start/";
+
+function getShareApi(shareUrl: string) {
+	const url = new URL(shareUrl);
+	const parts = url.pathname.split("/").filter(Boolean);
+	const shareIndex = parts.indexOf("share");
+	if (shareIndex < 0 || shareIndex >= parts.length - 1) {
+		throw new Error(`Invalid Umami share URL: ${shareUrl}`);
+	}
+	const prefix = parts.slice(0, shareIndex).join("/");
+	return {
+		apiBase: `${url.origin}${prefix ? `/${prefix}` : ""}/api`,
+		shareId: parts[shareIndex + 1],
+	};
+}
+
+const SHARE_API = resolvedUmami?.shareUrl
+	? getShareApi(resolvedUmami.shareUrl)
+	: null;
+const CORS_HEADERS = {
+	"access-control-allow-origin": "*",
+	"access-control-allow-headers": "*",
+	"access-control-allow-methods": "GET, OPTIONS",
+};
 
 type Box = { x: number; y: number; width: number; height: number } | null;
 
@@ -18,16 +41,22 @@ function expectStableBox(before: Box, after: Box) {
 }
 
 async function mockUmamiApi(page: import("@playwright/test").Page) {
+	if (!SHARE_API) throw new Error("Umami share URL is not configured");
 	let releaseStats: (() => void) | undefined;
 	const statsGate = new Promise<void>((resolve) => {
 		releaseStats = resolve;
 	});
 
-	await page.route(TEST_API_PATTERN, async (route) => {
+	await page.route(`${SHARE_API.apiBase}/**`, async (route) => {
+		if (route.request().method() === "OPTIONS") {
+			await route.fulfill({ status: 204, headers: CORS_HEADERS });
+			return;
+		}
 		const requestUrl = new URL(route.request().url());
-		if (requestUrl.pathname.endsWith("/share/test-share")) {
+		if (requestUrl.pathname.endsWith(`/share/${SHARE_API.shareId}`)) {
 			await route.fulfill({
-				contentType: "application/json",
+				status: 200,
+				headers: { ...CORS_HEADERS, "content-type": "application/json" },
 				body: JSON.stringify({
 					websiteId: "website-test",
 					token: "test-token",
@@ -39,7 +68,8 @@ async function mockUmamiApi(page: import("@playwright/test").Page) {
 		if (requestUrl.pathname.endsWith("/websites/website-test/stats")) {
 			await statsGate;
 			await route.fulfill({
-				contentType: "application/json",
+				status: 200,
+				headers: { ...CORS_HEADERS, "content-type": "application/json" },
 				body: JSON.stringify({
 					pageviews: 98_765,
 					visitors: 3_210,
@@ -72,6 +102,13 @@ async function waitForVisualReady(page: import("@playwright/test").Page) {
 }
 
 test.describe("Umami analytics", () => {
+	test.beforeEach(async ({ page }) => {
+		await page.route("https://cloud.umami.is/script.js", (route) =>
+			route.fulfill({ contentType: "application/javascript", body: "" }),
+		);
+		await page.route("https://gateway.umami.is/**", (route) => route.abort());
+	});
+
 	test("resolver rejects disabled and incomplete configuration", () => {
 		const disabled: UmamiConfig = {
 			enable: false,
@@ -220,19 +257,26 @@ test.describe("Umami analytics", () => {
 		});
 	}
 
-	test("profile metrics stay on one line", async ({ page }) => {
+	test("homepage traffic stats live only in the site info card", async ({
+		page,
+	}) => {
 		test.skip(
 			!umamiEnabled,
 			"Enable Umami with the documented local test URL to run this assertion",
 		);
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto("/", { waitUntil: "domcontentloaded" });
-		const display = page.locator(
-			".shirone-umami-stats--profile [data-shirone-umami-display]",
+		await expect(page.locator(".m3-profile [data-shirone-umami]")).toHaveCount(
+			0,
 		);
-		await expect(display).toBeVisible();
-		await expect(display).toHaveCSS("flex-wrap", "nowrap");
-		await expect(display).toHaveCSS("white-space", "nowrap");
+		const card = page.locator(".m3-site-info");
+		await expect(card).toHaveAttribute("data-shirone-umami", "");
+		await expect(
+			card.locator("[data-shirone-umami-visitors]"),
+		).toBeVisible();
+		await expect(
+			card.locator("[data-shirone-umami-pageviews]"),
+		).toBeVisible();
 	});
 
 	test("enabled runtime loads article stats after Swup navigation", async ({
@@ -248,7 +292,7 @@ test.describe("Umami analytics", () => {
 		await page.goto("/", { waitUntil: "domcontentloaded" });
 		await page.waitForFunction(() => Boolean(window.swup?.navigate));
 		await page.evaluate((path) => window.swup?.navigate(path), POST_PATH);
-		await expect(page).toHaveURL(/\/posts\/guide\/?$/);
+		await expect(page).toHaveURL(/\/garden\/site-start\/?$/);
 
 		const articleStats = page.locator(
 			`[data-shirone-umami][data-umami-path="${POST_PATH}"]`,

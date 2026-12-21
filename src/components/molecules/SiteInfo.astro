@@ -1,0 +1,174 @@
+---
+/**
+ * 网站信息侧栏 widget：标题 + 四行键值（文章数 / 站点访客 / 总浏览量 / 最后更新）。
+ * 文章数与最后更新来自 utils/site-stats 的构建期汇总；访客与浏览量在有
+ * Umami 公开分享统计时由 UmamiRuntime 原地填入，未配置时保持不可用占位。
+ */
+import Card from "@components/atoms/display/Card.svelte";
+import Icon from "@components/atoms/display/Icon.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import { getSiteStats } from "@utils/site-stats";
+import { resolveUmamiOptions, umamiConfig } from "@/config";
+import type { SiteInfoWidget } from "@/types/sidebarConfig";
+
+interface Props {
+	class?: string;
+	style?: string;
+	widget?: SiteInfoWidget;
+}
+
+const { class: className, style } = Astro.props;
+const stats = await getSiteStats();
+const umamiEnabled = Boolean(resolveUmamiOptions(umamiConfig)?.shareUrl);
+
+const postsText = String(Math.max(0, Math.trunc(stats.posts)));
+const lastActivityText = stats.lastActivity
+	? formatDateToYYYYMMDD(new Date(stats.lastActivity))
+	: "—";
+const todayText = i18n(I18nKey.statsToday);
+const yesterdayText = i18n(I18nKey.statsYesterday);
+const daysAgoText = i18n(I18nKey.statsDaysAgo);
+const unavailableText = "—";
+---
+
+<div class={className} style={style}>
+	<Card color="var(--card-bg)" radius="l">
+		<section
+			class="m3-site-info"
+			aria-labelledby="site-info-title"
+			data-shirone-umami={umamiEnabled ? "" : undefined}
+			data-shirone-umami-format={umamiEnabled ? "exact" : undefined}
+		>
+			<h2 id="site-info-title" class="m3-site-info__title">
+				<Icon
+					icon="material-symbols:monitoring-rounded"
+					class="m3-site-info__title-icon"
+					aria-hidden="true"
+				/>
+				<span>{i18n(I18nKey.siteInfo)}</span>
+			</h2>
+
+			<dl
+				class="m3-site-info__list"
+				data-shirone-umami-display={umamiEnabled ? "" : undefined}
+				aria-live={umamiEnabled ? "polite" : undefined}
+				aria-atomic={umamiEnabled ? "true" : undefined}
+				aria-busy={umamiEnabled ? "true" : undefined}
+			>
+				<div class="m3-site-info__row">
+					<dt class="m3-site-info__label">{i18n(I18nKey.siteInfoPosts)}</dt>
+					<dd class="m3-site-info__value">{postsText}</dd>
+				</div>
+				<div class="m3-site-info__row">
+					<dt class="m3-site-info__label">{i18n(I18nKey.siteInfoVisitors)}</dt>
+					<dd class="m3-site-info__value">
+						<span
+							data-shirone-umami-visitors={umamiEnabled ? "" : undefined}
+							data-shirone-umami-value={umamiEnabled ? "" : undefined}
+							>{umamiEnabled ? "--" : unavailableText}</span
+						>
+					</dd>
+				</div>
+				<div class="m3-site-info__row">
+					<dt class="m3-site-info__label">{i18n(I18nKey.siteInfoPageViews)}</dt>
+					<dd class="m3-site-info__value">
+						<span
+							data-shirone-umami-pageviews={umamiEnabled ? "" : undefined}
+							data-shirone-umami-value={umamiEnabled ? "" : undefined}
+							>{umamiEnabled ? "--" : unavailableText}</span
+						>
+					</dd>
+				</div>
+				<div class="m3-site-info__row">
+					<dt class="m3-site-info__label">{i18n(I18nKey.siteInfoUpdated)}</dt>
+					<dd class="m3-site-info__value m3-site-info__value--updated">
+						{stats.lastActivity ? (
+							<time
+								data-site-info-updated
+								datetime={stats.lastActivity}
+								title={formatDateToYYYYMMDD(new Date(stats.lastActivity))}
+								>{lastActivityText}</time
+							>
+						) : (
+							unavailableText
+						)}
+					</dd>
+				</div>
+			</dl>
+		</section>
+	</Card>
+</div>
+
+<style lang="stylus">
+.m3-site-info
+	padding: var(--m3e-space-6)
+
+	&__title
+		display: flex
+		align-items: center
+		gap: var(--m3e-space-2)
+		margin: 0 0 var(--m3e-space-5)
+		color: var(--on-surface)
+		font: var(--m3e-type-title-large)
+		font-weight: 700
+		line-height: 1.25
+
+	&__title-icon
+		flex: none
+		inline-size: 1.5rem
+		block-size: 1.5rem
+		color: var(--tertiary)
+
+	&__list
+		display: flex
+		flex-direction: column
+		gap: var(--m3e-space-4)
+		margin: 0
+
+	&__row
+		display: flex
+		align-items: baseline
+		justify-content: space-between
+		gap: var(--m3e-space-4)
+		min-width: 0
+
+	&__label
+		color: var(--on-surface-variant)
+		font: var(--m3e-type-body-large)
+		font-weight: 400
+
+	&__value
+		flex: none
+		min-inline-size: 4ch
+		text-align: end
+		color: var(--on-surface)
+		font: var(--m3e-type-title-small)
+		font-weight: 600
+		font-variant-numeric: tabular-nums
+		white-space: nowrap
+
+		&--updated
+			min-inline-size: 4ch
+			color: var(--on-surface-variant)
+			font-weight: 500
+</style>
+
+<script is:inline define:vars={{ lastActivityISO: stats.lastActivity, todayText, yesterdayText, daysAgoText }}>
+	// 最后更新相对化：按本地时区取日界，差值恒为整天数；
+	// 无文章或脚本禁用时保留 SSR 的绝对日期
+	(() => {
+		const el = document.querySelector("[data-site-info-updated]");
+		if (!el || !lastActivityISO) return;
+		const DAY_MS = 86_400_000;
+		const dayStart = (d) =>
+			new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+		const diffDays = Math.round(
+			(dayStart(new Date()) - dayStart(new Date(lastActivityISO))) / DAY_MS,
+		);
+		if (diffDays <= 0) el.textContent = todayText;
+		else if (diffDays === 1) el.textContent = yesterdayText;
+		else el.textContent = daysAgoText.replace("{days}", String(diffDays));
+	})();
+</script>

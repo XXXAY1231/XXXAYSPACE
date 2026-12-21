@@ -210,6 +210,11 @@ export const th: Translation = {
 	[Key.statsDaysAgo]: "{days} วันที่แล้ว",
 	[Key.profileStatsPageViews]: "การเปิดดูหน้า",
 	[Key.profileStatsVisits]: "การเข้าชม",
+	[Key.siteInfo]: "ข้อมูลเว็บไซต์",
+	[Key.siteInfoPosts]: "จำนวนบทความ",
+	[Key.siteInfoVisitors]: "ผู้เยี่ยมชมเว็บไซต์",
+	[Key.siteInfoPageViews]: "ยอดดูหน้าเว็บทั้งหมด",
+	[Key.siteInfoUpdated]: "อัปเดตล่าสุด",
 
 	[Key.calendar]: "ปฏิทิน",
 	[Key.calendarBackToday]: "กลับไปวันนี้",

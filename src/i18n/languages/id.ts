@@ -223,6 +223,11 @@ export const id: Translation = {
 	[Key.statsDaysAgo]: "{days} hari lalu",
 	[Key.profileStatsPageViews]: "Tampilan",
 	[Key.profileStatsVisits]: "Kunjungan",
+	[Key.siteInfo]: "Informasi situs",
+	[Key.siteInfoPosts]: "Jumlah artikel",
+	[Key.siteInfoVisitors]: "Pengunjung situs",
+	[Key.siteInfoPageViews]: "Total tampilan halaman",
+	[Key.siteInfoUpdated]: "Terakhir diperbarui",
 
 	[Key.calendar]: "Kalender",
 	[Key.calendarBackToday]: "Kembali ke hari ini",

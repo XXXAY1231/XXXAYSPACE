@@ -218,6 +218,11 @@ export const ja: Translation = {
 	[Key.statsDaysAgo]: "{days}日前",
 	[Key.profileStatsPageViews]: "ページビュー",
 	[Key.profileStatsVisits]: "訪問数",
+	[Key.siteInfo]: "サイト情報",
+	[Key.siteInfoPosts]: "記事数",
+	[Key.siteInfoVisitors]: "サイト訪問者数",
+	[Key.siteInfoPageViews]: "総ページビュー",
+	[Key.siteInfoUpdated]: "最終更新",
 
 	[Key.calendar]: "カレンダー",
 	[Key.calendarBackToday]: "今日に戻る",

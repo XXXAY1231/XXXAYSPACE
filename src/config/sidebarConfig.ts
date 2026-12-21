@@ -28,6 +28,7 @@ export const sidebarConfig: SidebarConfig = withUserConfig("sidebar", {
     side: "left",
     components: [
         { type: "profile", enable: true, slot: "top" },
+        { type: "siteInfo", enable: true, slot: "top", pages: ["home"] },
         { type: "categories", enable: true, slot: "sticky", collapseAfter: 6, pages: ["archive", "garden", "life", "media", "love", "post"] },
         { type: "series", enable: true, slot: "sticky", pages: ["garden", "archive", "post"] },
         { type: "tags", enable: true, slot: "sticky", collapseAfter: 8, pages: ["garden", "archive", "post"] },

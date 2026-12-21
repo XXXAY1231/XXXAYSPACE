@@ -42,5 +42,5 @@ export const siteSections = {
   },
 } as const;
 export type SectionKey = keyof typeof siteSections;
-export const researchInterests = ["LLM Agent", "Medical AI", "Embodied AI", "Multimodal Reasoning"];
+export const researchInterests = ["LLM Agent", "Medical AI", "Embodied AI", "Multimodal Reasoning"] as const;
 export const homeIntroduction = { title: "进行中的主线任务：找自己", description:"南京大学 · AI Agent · 研究与开发" };

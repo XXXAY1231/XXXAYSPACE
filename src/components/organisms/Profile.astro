@@ -6,7 +6,6 @@ import IconButton from "@components/atoms/action/IconButton.svelte";
 import Avatar from "@components/atoms/display/Avatar.svelte";
 import Card from "@components/atoms/display/Card.svelte";
 import Icon from "@components/atoms/display/Icon.svelte";
-import UmamiStats from "@components/organisms/UmamiStats.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { resolveImageAsset } from "@utils/asset-utils";
@@ -99,7 +98,6 @@ if (typeof avatarAsset !== "string") {
             </Button>}
         </div>
         {hasQQ && <details class="qq-contact"><summary><Icon icon="fa7-brands:qq"/> QQ <Icon icon="material-symbols:expand-more-rounded"/></summary><a href={url("/assets/personal/qq.jpg")} target="_blank" rel="noopener noreferrer"><img src={url("/assets/personal/qq.jpg")} alt="QQ" loading="lazy" /></a></details>}
-        <UmamiStats variant="profile" />
     </div>
 	</Card>
 </div>

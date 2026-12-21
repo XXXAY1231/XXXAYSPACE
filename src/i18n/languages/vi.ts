@@ -221,6 +221,11 @@ export const vi: Translation = {
 	[Key.statsDaysAgo]: "{days} ngày trước",
 	[Key.profileStatsPageViews]: "Lượt xem",
 	[Key.profileStatsVisits]: "Lượt truy cập",
+	[Key.siteInfo]: "Thông tin trang web",
+	[Key.siteInfoPosts]: "Số bài viết",
+	[Key.siteInfoVisitors]: "Lượt truy cập trang",
+	[Key.siteInfoPageViews]: "Tổng lượt xem",
+	[Key.siteInfoUpdated]: "Cập nhật gần nhất",
 
 	[Key.calendar]: "Lịch",
 	[Key.calendarBackToday]: "Về hôm nay",
