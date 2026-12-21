@@ -16,7 +16,7 @@ export interface FriendItem {
 
 // 友情链接数据
 export const friendsData: FriendItem[] = [
-    { id: 1, title: "寒枝别苑", imgurl: "/assets/personal/hanzhi.jpg", desc: "", siteurl: "https://zylatent.com/", tags: ["个人网站"] },
+    { id: 1, title: "柳含知的赛博别苑", imgurl: "/assets/personal/hanzhi.jpg", desc: "", siteurl: "https://zylatent.com/", tags: ["个人网站"] },
 ];
 
 // 获取所有友情链接数据（稳定顺序，测试可复现）

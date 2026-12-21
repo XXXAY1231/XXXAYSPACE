@@ -13,6 +13,7 @@ export const projectsData: ProjectItem[] = [
         key: "xxxayspace", title: "XXXAYSPACE", category: "development", phase: "building", featured: true,
         summary: "个人作品集、知识花园与生活记录的统一网站。",
         technologies: ["Astro", "Svelte", "TypeScript", "Shirone"],
+        repository: "https://github.com/XXXAY1231/XXXAYSPACE",
         icon: "material-symbols:deployed-code-outline-rounded", year: "2026",
         detail: "/projects/xxxayspace/",
         overview: "基于开源 Shirone 主题重构，保留 Material 3 Expressive、文章渲染与全文检索能力，逐步建立公开作品集及知识管理体系。",

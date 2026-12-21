@@ -72,9 +72,12 @@ test("Love is public and personal links are present", () => {
   assert.doesNotMatch(html("love"), /\u79c1\u4eba\u7a7a\u95f4\u5c1a\u672a\u5f00\u653e/);
   const friends = html("friends");
   assert.match(friends, /https:\/\/zylatent.com\//);
-  assert.match(friends, /\u5bd2\u679d\u522b\u82d1/);
+  assert.match(friends, /\u67f3\u542b\u77e5\u7684\u8d5b\u535a\u522b\u82d1/);
   assert.match(friends, /hanzhi.jpg/);
   assert.match(html("projects/gomoku"), /skill-gomoku-web/);
+  for (const route of ["projects", "projects/xxxayspace"]) {
+    assert.match(html(route), /https:\/\/github\.com\/XXXAY1231\/XXXAYSPACE/);
+  }
 });
 
 test("search is indexed, and sample albums are not routed", () => {
