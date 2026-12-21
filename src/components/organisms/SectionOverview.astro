@@ -1,0 +1,43 @@
+---
+import Card from "@components/atoms/display/Card.svelte";
+import Icon from "@components/atoms/display/Icon.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { resolveArticleCategory } from "@utils/article-categories";
+import { siteSections,type SectionKey } from "@/data/site-sections";
+import type { CollectionEntry } from "astro:content";
+import { url,getPostUrl } from "@utils/url-utils";
+interface Props {section:SectionKey;posts:CollectionEntry<"posts">[];category?:string;}
+const {section,posts,category}=Astro.props;
+const meta=siteSections[section];
+const current=meta.categories.find(c=>c.key===category);
+const filtered=posts.filter(p=>!category||resolveArticleCategory(section,p.data.category)?.key===category);
+---
+<div class="section-overview onload-animation">
+  <Card color="var(--card-bg)" radius="l" class="section-header"><span class="section-icon"><Icon icon={meta.icon}/></span><h1>{i18n(meta.title)}{current?` · ${current.label}`:""}</h1><p>{meta.description}</p></Card>
+  <nav class="section-categories" aria-label={i18n(I18nKey.categories)}>
+  <a class:list={["chip m3-state-layer",!category&&"active"]} href={url(`/${section}/`)} aria-current={!category?"page":undefined}>{i18n(I18nKey.viewAll)}</a>
+  {meta.categories.map(c=><a class:list={["chip m3-state-layer",category===c.key&&"active"]} href={url(`/${section}/${c.key}/`)} aria-current={category===c.key?"page":undefined}><Icon icon={c.icon}/>{c.label}</a>)}
+  </nav>
+  {filtered.length?<div class="post-list">{filtered.map(p=><Card href={getPostUrl(p)} radius="l" variant="outlined" color="var(--card-bg)" class="section-post"><div class="post-info"><p class="metadata">{resolveArticleCategory(section,p.data.category)?.name} <time datetime={p.data.published.toISOString()}>{p.data.published.toISOString().slice(0,10)}</time></p><h2>{p.data.title}</h2><p>{p.data.description}</p><div class="tags">{p.data.tags.map((tag:string)=><span>{tag}</span>)}</div></div><Icon icon="material-symbols:arrow-forward-rounded" class="post-arrow"/></Card>)}</div>:<Card radius="l" color="var(--card-bg)" class="empty-section"><Icon icon="material-symbols:folder-open-outline-rounded"/><p>{i18n(I18nKey.sectionEmpty)}</p></Card>}
+</div>
+<style>
+.section-overview{display:grid;gap:1rem}
+.section-overview :global(.section-header){padding:clamp(1.5rem,4vw,2.6rem);display:grid;gap:.85rem;color:var(--on-surface)}
+.section-icon{display:grid;place-items:center;width:3.2rem;height:3.2rem;border-radius:var(--shape-corner-l);background:var(--primary-container);color:var(--on-primary-container);font-size:1.7rem}
+h1{font:var(--m3e-type-headline-large);font-weight:700;margin:0}
+p{font:var(--m3e-type-body-medium);color:var(--on-surface-variant);line-height:1.65}
+.section-categories{display:flex;flex-wrap:wrap;gap:.55rem}
+.chip{display:flex;align-items:center;gap:.45rem;padding:.65rem 1rem;border:1px solid var(--outline-variant);border-radius:var(--shape-corner-full);background:var(--surface-container);color:var(--on-surface);font:var(--m3e-type-label-large);text-decoration:none}
+.chip.active{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.post-list{display:grid;gap:.8rem}
+.section-overview :global(.section-post){display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.3rem;text-decoration:none}
+.post-info{display:grid;gap:.5rem;min-width:0}
+h2{font:var(--m3e-type-title-large);font-weight:700;color:var(--on-surface);margin:0}
+.metadata{display:flex;flex-wrap:wrap;gap:.8rem;font:var(--m3e-type-label-medium)}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem}
+.tags span{border-radius:var(--shape-corner-m);padding:.25rem .5rem;background:var(--surface-container-high);color:var(--on-surface-variant);font:var(--m3e-type-label-small)}
+:global(.section-post) :global(.post-arrow){color:var(--primary);flex-shrink:0;font-size:1.25rem}
+.section-overview :global(.empty-section){display:grid;justify-items:center;gap:.7rem;padding:3rem 1rem}
+:global(.empty-section) :global(svg){color:var(--primary);font-size:2rem}
+</style>

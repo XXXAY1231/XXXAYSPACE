@@ -1,0 +1,9 @@
+/* Desktop and mobile share the theme-aware, fixed farm scenery. */
+html body{background:transparent;}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-30;pointer-events:none;
+  background:linear-gradient(rgba(250,247,238,.30),rgba(250,247,238,.40)),url("/assets/personal/background.png") center / cover no-repeat;
+}
+html.dark body::before{
+  background:linear-gradient(rgba(7,13,28,.20),rgba(7,13,28,.35)),url("/assets/personal/background_night.png") center / cover no-repeat;
+}

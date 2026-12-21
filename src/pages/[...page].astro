@@ -1,0 +1,11 @@
+---
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import PortfolioHome from "@components/organisms/PortfolioHome.astro";
+import { getListedPosts } from "@utils/content-utils";
+import { resolveProjectsData } from "@utils/feature-data";
+import { projectsConfig } from "@/config/projectsConfig";
+export function getStaticPaths() { return [{params:{page:undefined}}]; }
+const projects = resolveProjectsData(projectsConfig).filter(p => p.featured).slice(0,4);
+const posts = (await getListedPosts()).filter(p=>!p.data.draft && !p.data.encrypted).slice(0,5);
+---
+<MainGridLayout page="home"><PortfolioHome {projects} {posts} /></MainGridLayout>

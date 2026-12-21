@@ -1,0 +1,15 @@
+---
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import PublicSearch from "@components/organisms/PublicSearch.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { getListedPosts } from "@utils/content-utils";
+import { resolveProjectsData } from "@utils/feature-data";
+import { projectsConfig } from "@/config/projectsConfig";
+import { getPostUrl,url } from "@utils/url-utils";
+const items=[
+  ...resolveProjectsData(projectsConfig).map(p=>({title:p.title,description:p.summary,section:"projects",href:url(p.detail??"/projects/"),text:[p.summary,p.overview,...p.technologies].join(" ")})),
+  ...(await getListedPosts()).filter(p=>!p.data.draft&&!p.data.encrypted&&!p.data.hidden).map(p=>({title:p.data.title,description:p.data.description,section:p.data.section??"garden",href:getPostUrl(p),text:[p.data.description,...p.data.tags,p.body??""].join(" ")})),
+];
+---
+<MainGridLayout title={i18n(I18nKey.search)} page="search"><PublicSearch client:load {items} /></MainGridLayout>
