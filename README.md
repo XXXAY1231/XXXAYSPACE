@@ -4,6 +4,8 @@
 
 **进行中的主线任务：找自己。**
 
+网站地址：[https://xxxayspace.me/](https://xxxayspace.me/)
+
 ## 网站内容
 
 - **项目**：ICD 自动编码、XXXAYSPACE、五子棋、自走棋。
@@ -22,7 +24,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-访问 http://localhost:4321/。
+本地预览：[http://localhost:4321/](http://localhost:4321/)
 
 ```bash
 pnpm build
