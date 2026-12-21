@@ -1,26 +1,23 @@
-# About Shirone
+# 关于我
 
-Welcome to the demo site of **Shirone** (白音) — an expressive, anime-inspired blog theme built on the **Material 3 Expressive (M3E)** design system.
+泥嚎朋友，欢迎来到XXXAY SPACE，我是邢瑶，就读于南京大学智能科学与技术专业。
 
-::github{repo="LyraVoid/Shirone"}
+这里是记录邢瑶成长思考，生活碎片和学习经历的小世界，感谢你见证我寻找自己的旅程。
 
-## ✦ Design & Philosophy
+一直在思考一个记录和分享生活思考的平台，能留住更多稍纵即逝的想法，类似QQ、红薯的社交平台总有这样那样的不妥，所以，是时候搭建属于自己的个人网站了！感谢神秘夜鹭的启发！
 
-Shirone aims to combine the warmth of expressive anime aesthetics with the rigor of modern web engineering:
+## 研究兴趣
 
-- **Dynamic Chromatic Spell**: Full dynamic HCT palette generation responding seamlessly to light/dark modes and user preferences with zero layout shifts.
-- **Seamless Shell Navigation**: Persistent application shell driven by Swup for continuous music playback, smooth page transitions, and preserved state.
-- **Rich Story Grimoire**: Markdown and MDX authoring with KaTeX math, Mermaid diagrams, interactive admonitions, expressive code blocks, and adaptive image galleries.
-- **Zero Extra Burden**: Optional integrations (comments, analytics, music widgets) load dynamically on demand — zero DOM footprint and zero bundle overhead when disabled.
+- LLM Agent 与多智能体系统
+- AI for medicine
+- 多模态游戏智能体、具身推理与规划
 
-## ✦ Tech Stack
+## 技术方向
 
-- **Framework**: [Astro 7](https://astro.build/) & [Svelte 5](https://svelte.dev/) (Runes-driven islands)
-- **Styling**: [Tailwind CSS 4](https://tailwindcss.com/) & [Stylus](https://stylus-lang.com/)
-- **Design Standard**: [Material 3 Expressive](https://m3.material.io/)
-- **Typography**: Outfit & Yozai (悠哉圆体) with automated build-time subsetting
-- **Search Engine**: [Pagefind](https://pagefind.app/) offline full-text search
+Python · C++ · TypeScript · LLM Agent · Astro
 
-## ✦ Credits
+## 联系方式
 
-- **Font**: [Yozai Font (悠哉字体)](https://github.com/lxgw/yozai-font) by [lxgw](https://github.com/lxgw)
+- GitHub：[XXXAY1231](https://github.com/XXXAY1231)
+- Bilibili：[个人空间](https://space.bilibili.com/521943217?spm_id_from=333.1007.0.0)
+- QQ：[扫码添加好友](/assets/personal/qq.jpg)

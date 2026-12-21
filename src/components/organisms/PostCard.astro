@@ -13,6 +13,7 @@ import { i18n } from "@i18n/translation";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
 import { isEncryptedPost } from "@utils/post-encryption";
 import { getProjectImageLoader } from "@utils/project-images";
+import { resolveArticleCategory } from "@utils/article-categories";
 import { getCategoryUrl, getDir, getTagUrl } from "@utils/url-utils";
 
 interface Props {
@@ -115,8 +116,9 @@ if (image) {
 	}
 }
 
-const categoryLink = category
-	? { name: category, href: getCategoryUrl(category) }
+const resolved = resolveArticleCategory(entry.data.section, category);
+const categoryLink = resolved
+	? { name: resolved.name, href: getCategoryUrl(resolved.id) }
 	: null;
 const tagLinks = tags.map((t) => ({ name: t.trim(), href: getTagUrl(t) }));
 

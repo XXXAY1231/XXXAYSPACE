@@ -14,6 +14,9 @@ import SegmentedButton from "@components/atoms/selection/SegmentedButton.svelte"
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
+import { siteSections, type SectionKey } from "@/data/site-sections";
+import { resolveArticleCategory, matchesArticleCategory } from "@utils/article-categories";
+import type { Category } from "@utils/content-utils";
 import { formatCalendarDate } from "@utils/content-date";
 import { getPostUrlBySlug, url } from "@utils/url-utils";
 import { onMount } from "svelte";
@@ -25,11 +28,12 @@ interface Post {
 		title: string;
 		tags: string[];
 		category: string | null;
+		section?: string;
 		published: Date;
 	};
 }
 
-let { sortedPosts = [] as Post[] }: { sortedPosts?: Post[] } = $props();
+let { sortedPosts = [] as Post[], categoryCatalog = [] }: { sortedPosts?: Post[]; categoryCatalog?: Category[] } = $props();
 
 let category = $state("");
 let tag = $state("");
@@ -63,12 +67,17 @@ function persistCollapsedState(next: Record<string, boolean>) {
 		const stored = JSON.parse(
 			localStorage.getItem(COLLAPSED_STORAGE_KEY) ?? "{}",
 		) as Record<string, Record<string, boolean>>;
-		stored[collapsedViewKey()] = next;
+		stored[collapsedViewKey()] = { ...stored[collapsedViewKey()], ...next };
 		localStorage.setItem(COLLAPSED_STORAGE_KEY, JSON.stringify(stored));
 	} catch {
 		// Storage can be unavailable in privacy-restricted contexts.
 	}
 }
+
+const matchedCategories = $derived(categoryCatalog.filter((entry) =>
+	category && (entry.id === category || entry.key === category || entry.name === category),
+));
+const showCategoryTree = $derived((groupBy === "category" && !category && !tag && !uncategorized) || matchedCategories.length > 1);
 
 /** 筛选头数据：类别（决定索引链接）+ 展示值；无筛选为 null */
 const filterCrumb = $derived.by(() => {
@@ -83,7 +92,7 @@ const filterCrumb = $derived.by(() => {
 		return {
 			href: url("/categories/"),
 			label: i18n(I18nKey.categories),
-			value: category,
+			value: matchedCategories.length ? matchedCategories.map((entry) => entry.name).join(" / ") : category,
 		};
 	}
 	if (tag) {
@@ -106,7 +115,7 @@ const groupOptions = [
 const filtered = $derived(
 	sortedPosts.filter((p) => {
 		if (uncategorized && p.data.category) return false;
-		if (category && p.data.category !== category) return false;
+		if (category && !matchesArticleCategory(p.data.section, p.data.category, category)) return false;
 		if (tag && !p.data.tags.includes(tag)) return false;
 		return true;
 	}),
@@ -121,7 +130,7 @@ function toItem(post: Post): ArchiveItem {
 		title: post.data.title,
 		href: post.url ?? getPostUrlBySlug(post.slug),
 		date: formatDate(post.data.published),
-		category: post.data.category ?? undefined,
+		category: resolveArticleCategory(post.data.section, post.data.category)?.name,
 		tags: post.data.tags,
 	};
 }
@@ -141,7 +150,7 @@ const groups = $derived.by((): ArchiveGroup[] => {
 	};
 	if (groupBy === "category") {
 		for (const p of filtered) {
-			add(p.data.category ?? i18n(I18nKey.uncategorized), toItem(p));
+			add(resolveArticleCategory(p.data.section, p.data.category)?.id ?? "", toItem(p));
 		}
 	} else if (groupBy === "tag") {
 		for (const p of filtered) {
@@ -163,6 +172,22 @@ const groups = $derived.by((): ArchiveGroup[] => {
 	return list.sort((a, b) =>
 		a.title.toLowerCase().localeCompare(b.title.toLowerCase()),
 	);
+});
+
+/** Keep section order and all configured (including empty) categories. */
+const categorySections = $derived.by(() => {
+	const sectionKeys = [...Object.keys(siteSections) as SectionKey[], null];
+	return sectionKeys.map((section) => {
+		const groups = (category ? matchedCategories : categoryCatalog).filter((entry) => entry.section === section).map((entry) => ({
+			id: entry.id || "__uncategorized__",
+			title: entry.name,
+			items: filtered.filter((post) => entry.id
+				? resolveArticleCategory(post.data.section, post.data.category)?.id === entry.id
+				: !post.data.category).map((post) => ({ ...toItem(post), category: undefined })),
+		}));
+		return { section, title: section ? i18n(siteSections[section].title) : i18n(I18nKey.uncategorized), groups,
+			count: groups.reduce((sum, group) => sum + group.items.length, 0) };
+	}).filter((entry) => entry.groups.length > 0);
 });
 
 onMount(() => {
@@ -215,7 +240,25 @@ $effect(() => {
 			</ol>
 		</nav>
 	{/if}
-	{#if groups.length > 0}
+	{#if showCategoryTree}
+		<div class="archive-category-tree">
+			{#each categorySections as section (section.section)}
+				<section class="archive-category-section">
+					<header class="archive-category-heading">
+						<h2>{section.title}</h2>
+						<span>{countLabel(section.count)}</span>
+					</header>
+					<ArchiveList
+						groups={section.groups}
+						{countLabel}
+						collapsedByDefault="none"
+						{restoredCollapsed}
+						onCollapsedChange={persistCollapsedState}
+					/>
+				</section>
+			{/each}
+		</div>
+	{:else if groups.length > 0}
 		<ArchiveList
 			{groups}
 			{countLabel}
@@ -230,6 +273,40 @@ $effect(() => {
 </Card>
 
 <style lang="stylus">
+.archive-category-tree
+	display: grid
+	grid-template-columns: minmax(0, 1fr)
+	min-width: 0
+	gap: var(--m3e-space-5)
+
+.archive-category-section
+	min-width: 0
+	border: 1px solid var(--outline-variant)
+	border-radius: var(--shape-corner-l)
+	padding: var(--m3e-space-3)
+
+.archive-category-heading
+	display: flex
+	align-items: center
+	justify-content: space-between
+	gap: var(--m3e-space-2)
+	padding: var(--m3e-space-3)
+	border-bottom: 1px solid var(--outline-variant)
+	h2
+		font: var(--m3e-type-title-large)
+		font-weight: 700
+		color: var(--primary)
+		margin: 0
+	span
+		font: var(--m3e-type-body-small)
+		color: var(--on-surface-variant)
+
+.archive-category-section :global(.m3-blog-archive__group + .m3-blog-archive__group)
+	margin-top: 0
+.archive-category-section :global(.m3-blog-archive__group-title)
+	font: var(--m3e-type-title-medium)
+	font-weight: 600
+
 @import "../../styles/breakpoints.styl"
 
 :global(.archive-panel)

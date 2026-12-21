@@ -1,5 +1,6 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 import I18nKey from "@i18n/i18nKey";
+import { configuredArticleCategories, resolveArticleCategory, type ArticleCategory } from "@utils/article-categories";
 import { i18n } from "@i18n/translation";
 import {
 	comparePublicationEntries,
@@ -45,7 +46,7 @@ const warnedUnknownSeries = new Set<string>();
 // // Retrieve posts and sort them by publication date
 async function getRawSortedPosts(): Promise<CollectionEntry<"posts">[]> {
 	const allBlogPosts = await getCollection("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
+		return data.draft !== true;
 	});
 
 	for (const post of allBlogPosts) validatePublicationMetadata(post);
@@ -56,6 +57,9 @@ async function getRawSortedPosts(): Promise<CollectionEntry<"posts">[]> {
 	// 二次解析不变），因此 permalink 的 %category%、PostMeta 与聚合计数保持一致。
 	const seriesCatalog = await getSeriesCatalog();
 	for (const post of sorted) {
+        if (post.data.section && !post.data.permalink?.trim()) {
+            post.data.permalink = `${post.data.section}/${post.id}`;
+        }
 		post.data.tags = [
 			...new Set(post.data.tags.map((tag) => tag.trim()).filter(Boolean)),
 		];
@@ -189,41 +193,24 @@ export async function getTagList(): Promise<Tag[]> {
 	return (await getTagSummary()).tags;
 }
 
-export type Category = {
-	name: string;
+export type Category = ArticleCategory & {
 	count: number;
 	url: string;
 };
 
 export async function getCategoryList(): Promise<Category[]> {
-	// 列出版：有效分类已在 getRawSortedPosts 里按同一回退链（显式 category →
-	// 系列默认分类 → 未分类）落库，这里不再重复解析，也不会统计未列出文章。
-	const listedPosts = await getListedPosts();
-	const count: { [key: string]: number } = {};
-	listedPosts.forEach((post: { data: { category: string | null } }) => {
-		const categoryName = (post.data.category ?? "").trim();
-		if (!categoryName) {
-			const ucKey = i18n(I18nKey.uncategorized);
-			count[ucKey] = count[ucKey] ? count[ucKey] + 1 : 1;
-			return;
-		}
-
-		count[categoryName] = count[categoryName] ? count[categoryName] + 1 : 1;
-	});
-
-	const lst = Object.keys(count).sort((a, b) => {
-		return a.toLowerCase().localeCompare(b.toLowerCase());
-	});
-
-	const ret: Category[] = [];
-	for (const c of lst) {
-		ret.push({
-			name: c,
-			count: count[c],
-			url: getCategoryUrl(c),
-		});
+	const categories = new Map<string, Category>();
+	for (const category of configuredArticleCategories()) {
+		categories.set(category.id, { ...category, count: 0, url: getCategoryUrl(category.id) });
 	}
-	return ret;
+	for (const post of await getListedPosts()) {
+		const category = resolveArticleCategory(post.data.section, post.data.category)
+			?? { id: "", key: "", name: i18n(I18nKey.uncategorized), section: null };
+		const current = categories.get(category.id);
+		if (current) current.count++;
+		else categories.set(category.id, { ...category, count: 1, url: getCategoryUrl(category.id) });
+	}
+	return [...categories.values()];
 }
 
 // // Moments (动态)：构建期渲染为序列化条目，供页面以 props 传给 Svelte 岛
@@ -308,7 +295,7 @@ function withMomentThumbnails(image: MomentImage): MomentImage {
 
 export async function getSortedMoments(): Promise<MomentItem[]> {
 	const entries = await getCollection("moments", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
+		return data.draft !== true;
 	});
 
 	const sorted = entries.sort(comparePublicationEntries);

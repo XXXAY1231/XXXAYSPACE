@@ -20,6 +20,8 @@ const postsCollection = defineCollection({
 		image: z.string().optional().default(""),
 		tags: z.array(z.string()).optional().default([]),
 		category: z.string().optional().nullable().default(""),
+		section: z.enum(["garden", "life", "media", "love"]).optional().default("garden"),
+		relatedProjects: z.array(z.string()).optional().default([]),
 		/** 所属系列 slug（空 = 不属于任何系列；单归属；落库前统一 trim） */
 		series: z
 			.string()

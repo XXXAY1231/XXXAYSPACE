@@ -136,8 +136,11 @@ function revealCard(node: HTMLElement, params: { delay: number }) {
 			</ul>
 		{/if}
 
-		{#if project.website || project.repository}
+		{#if project.detail || project.website || project.repository}
 			<div class="project-card__actions">
+				{#if project.detail}
+					<a href={project.detail}>{i18n(I18nKey.projectDetail)}</a>
+				{/if}
 				{#if project.website}
 					<a href={project.website} target="_blank" rel="noopener noreferrer">
 						<Icon icon="material-symbols:open-in-new-rounded" aria-hidden="true" />

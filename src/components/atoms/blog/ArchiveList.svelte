@@ -89,7 +89,8 @@ function toggleGroup(id: string) {
 			<button
 				type="button"
 				class="m3-blog-archive__header m3-state-layer"
-				aria-expanded={!collapsed[g.id]}
+				disabled={g.items.length === 0}
+				aria-expanded={g.items.length > 0 ? !collapsed[g.id] : undefined}
 				onclick={() => toggleGroup(g.id)}
 			>
 				<span class="m3-blog-archive__group-title">{g.title}</span>
@@ -100,7 +101,7 @@ function toggleGroup(id: string) {
 					class:m3-blog-archive__chevron--open={!collapsed[g.id]}
 					aria-hidden="true"
 				>
-					<Icon icon="material-symbols:keyboard-arrow-down" />
+					{#if g.items.length > 0}<Icon icon="material-symbols:keyboard-arrow-down" />{/if}
 				</span>
 			</button>
 			<div
@@ -172,6 +173,11 @@ function toggleGroup(id: string) {
 			border-radius: var(--shape-corner-l)
 			box-shadow: var(--m3e-elevation-1)
 			transform: translateY(1px)
+		&:disabled
+			cursor: default
+			background: transparent
+			box-shadow: none
+			transform: none
 		&:focus-visible
 			outline-offset: -2px
 		&:focus-within:not(:focus-visible)::before

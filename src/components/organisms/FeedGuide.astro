@@ -8,6 +8,7 @@ import Card from "@components/atoms/display/Card.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
+import { resolveArticleCategory } from "@utils/article-categories";
 import { getListedPosts } from "@utils/content-utils";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
 import { getPostUrl, url } from "@utils/url-utils";
@@ -143,7 +144,7 @@ const posts = allPosts.slice(0, 6);
 					<div class="flex items-center gap-3 shrink-0 mt-2 md:mt-0 text-xs text-[var(--on-surface-variant)]">
 						{post.data.category && (
 							<span class="px-2 py-0.5 rounded-full bg-[var(--surface-container-highest)] font-medium text-[var(--on-surface)]">
-								{post.data.category}
+								{resolveArticleCategory(post.data.section, post.data.category)?.name}
 							</span>
 						)}
 						<time datetime={new Date(post.data.published).toISOString()}>

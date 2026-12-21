@@ -1,26 +1,11 @@
 ---
-import Pagination from "@components/molecules/Pagination.astro";
-import PostPage from "@components/organisms/PostPage.astro";
-import type { GetStaticPaths } from "astro";
-import { postListConfig } from "@/config/postListConfig";
-import MainGridLayout from "../layouts/MainGridLayout.astro";
-import { getListedPosts } from "../utils/content-utils";
-import { normalizePageSize } from "../utils/pagination";
-
-export const getStaticPaths = (async ({ paginate }) => {
-	const allBlogPosts = await getListedPosts();
-	return paginate(allBlogPosts, {
-		pageSize: normalizePageSize(postListConfig.pageSize),
-	});
-}) satisfies GetStaticPaths;
-// https://github.com/withastro/astro/issues/6507#issuecomment-1489916992
-
-const { page } = Astro.props;
-
-const len = page.data.length;
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import PortfolioHome from "@components/organisms/PortfolioHome.astro";
+import { getListedPosts } from "@utils/content-utils";
+import { resolveProjectsData } from "@utils/feature-data";
+import { projectsConfig } from "@/config/projectsConfig";
+export function getStaticPaths() { return [{params:{page:undefined}}]; }
+const projects = resolveProjectsData(projectsConfig).filter(p => p.featured).slice(0,4);
+const posts = (await getListedPosts()).filter(p=>!p.data.draft && !p.data.encrypted).slice(0,5);
 ---
-
-<MainGridLayout page="home">
-    <PostPage page={page}></PostPage>
-    <Pagination class="mx-auto onload-animation" page={page} style={`animation-delay: calc(var(--content-delay) + ${(len)*50}ms)`}></Pagination>
-</MainGridLayout>
+<MainGridLayout page="home"><PortfolioHome {projects} {posts} /></MainGridLayout>

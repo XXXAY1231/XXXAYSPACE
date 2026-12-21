@@ -357,6 +357,23 @@ enum I18nKey {
 	lightDarkMode = "lightDarkMode",
 	resetToDefault = "resetToDefault",
 	goToAboutPage = "goToAboutPage",
+	garden = "garden",
+	life = "life",
+	love = "love",
+	media = "media",
+	selectedProjects = "selectedProjects",
+	researchInterest = "researchInterest",
+	viewAll = "viewAll",
+	projectDetail = "projectDetail",
+	allSections = "allSections",
+	sectionEmpty = "sectionEmpty",
+	privateSpaceNotice = "privateSpaceNotice",
+	searchPublic = "searchPublic",
+	searchHint = "searchHint",
+	searching = "searching",
+	searchNoResults = "searchNoResults",
+	searchFailed = "searchFailed",
+	projectBackground = "projectBackground",
 }
 
 export default I18nKey;

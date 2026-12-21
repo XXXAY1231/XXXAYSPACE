@@ -76,6 +76,9 @@ export function resolvePageKey(
 	}
 
 	if (pathname === "/") return "home";
+    for (const section of ["projects", "garden", "life", "love", "media", "search"]) {
+        if (pathname === `/${section}` || pathname.startsWith(`/${section}/`)) return section;
+    }
 	if (url.searchParams.has("category")) return "categories";
 	if (url.searchParams.has("tag")) return "tags";
 	if (pathname === "/archive") return "archive";

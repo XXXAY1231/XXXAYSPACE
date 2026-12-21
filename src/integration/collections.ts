@@ -23,6 +23,8 @@ export const postSchema: z.ZodType = z.object({
 	image: z.string().optional().default(""),
 	tags: z.array(z.string()).optional().default([]),
 	category: z.string().optional().nullable().default(""),
+		section: z.enum(["garden", "life", "media", "love"]).optional().default("garden"),
+		relatedProjects: z.array(z.string()).optional().default([]),
 	/** Series slug the post belongs to (empty = none; single series per post). */
 	series: z
 		.string()

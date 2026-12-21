@@ -15,17 +15,12 @@ export const projectsConfig: ProjectsConfig = withUserConfig("projects", {
 	enable: true,
 	title: "$t:projects",
 	description: "$t:projectsBanner",
-	categories: [
-		{
-			key: "theme",
-			label: "Theme",
-			icon: "material-symbols:palette-outline-rounded",
-		},
-		{
-			key: "android",
-			label: "Android",
-			icon: "material-symbols:android-rounded",
-		},
-	],
-	// disabledKeys: [],
+    categories: [
+        { key: "research", label: "科研", icon: "material-symbols:science-outline-rounded" },
+        { key: "competition", label: "竞赛", icon: "material-symbols:star-rounded" },
+        { key: "development", label: "开发项目", icon: "material-symbols:code-rounded" },
+        { key: "demo", label: "实验 Demo", icon: "material-symbols:experiment-outline-rounded" },
+    ],
 });
+
+

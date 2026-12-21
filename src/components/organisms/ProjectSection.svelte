@@ -36,11 +36,7 @@ let phase = $state<FilterPhase>("idle");
 let phaseTimers: ReturnType<typeof setTimeout>[] = [];
 
 const enabledItems = $derived(items.filter((item) => item.enable !== false));
-const activeCategories = $derived(
-	categories.filter((category) =>
-		enabledItems.some((item) => item.category === category.key),
-	),
-);
+const activeCategories = $derived(categories);
 const categoryItems = $derived(
 	activeCategories.map((category) => ({
 		value: category.key,

@@ -1,0 +1,27 @@
+---
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import Card from "@components/atoms/display/Card.svelte";
+import Icon from "@components/atoms/display/Icon.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { projectsConfig } from "@/config/projectsConfig";
+import { resolveProjectsData } from "@utils/feature-data";
+import { getListedPosts } from "@utils/content-utils";
+import { getPostUrl,url } from "@utils/url-utils";
+export function getStaticPaths(){return resolveProjectsData(projectsConfig).filter(p=>p.detail).map(project=>({params:{slug:project.key},props:{project}}));}
+const {project}=Astro.props;
+const category=projectsConfig.categories.find(c=>c.key===project.category);
+const related=(await getListedPosts()).filter(p=>!p.data.encrypted&&!p.data.draft&&p.data.relatedProjects?.includes(project.key));
+---
+<MainGridLayout title={project.title} description={project.summary} page="projects"><Card radius="l" color="var(--card-bg)" class="detail-card"><article class="detail" data-pagefind-body data-pagefind-filter="section:projects"><a class="back-link" href={url("/projects/")}><Icon icon="material-symbols:arrow-back-rounded"/>{i18n(I18nKey.projects)}</a><p class="category">{category?.label} · {project.year}</p><h1 data-pagefind-meta="title">{project.title}</h1><p class="summary">{project.summary}</p><div class="technologies">{project.technologies.map(t=><span>{t}</span>)}</div><h2>{i18n(I18nKey.projectBackground)}</h2><p>{project.overview}</p>{project.repository&&<a class="back-link" href={project.repository} target="_blank" rel="noopener noreferrer"><Icon icon="fa7-brands:github"/>{i18n(I18nKey.projectSource)}</a>}{related.length>0&&<><h2>{i18n(I18nKey.relatedReading)}</h2><ul>{related.map(p=><li><a href={getPostUrl(p)}>{p.data.title}</a></li>)}</ul></>}</article></Card></MainGridLayout>
+<style>
+.detail{display:grid;gap:1rem;padding:clamp(1.5rem,4vw,3rem);color:var(--on-surface)}
+.back-link{display:flex;gap:.4rem;align-items:center;width:max-content;color:var(--primary);font:var(--m3e-type-label-large);text-decoration:none}
+.category{color:var(--primary);margin-top:1rem;font:var(--m3e-type-label-large)}
+h1{font:var(--m3e-type-display-small);font-weight:700}
+h2{font:var(--m3e-type-headline-small);font-weight:700;margin-top:1rem}
+p{font:var(--m3e-type-body-large);line-height:1.75}
+.summary{color:var(--on-surface-variant)}
+.technologies{display:flex;gap:.5rem;flex-wrap:wrap}
+.technologies span{background:var(--surface-container-high);color:var(--on-surface-variant);border-radius:var(--shape-corner-m);padding:.35rem .65rem;font:var(--m3e-type-label-medium)}
+</style>

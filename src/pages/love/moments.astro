@@ -1,0 +1,12 @@
+---
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import SectionOverview from "@components/organisms/SectionOverview.astro";
+import {siteSections} from "@/data/site-sections";
+import {i18n} from "@i18n/translation";
+import {getListedPosts} from "@utils/content-utils";
+const section = "love" as const;
+const meta = siteSections[section];
+const posts = (await getListedPosts()).filter(p=>p.data.section===section&&!p.data.encrypted&&!p.data.draft);
+const category="moments";
+---
+<MainGridLayout title={i18n(meta.title)} description={meta.description} page={section}><SectionOverview {section} {posts} {category}/></MainGridLayout>

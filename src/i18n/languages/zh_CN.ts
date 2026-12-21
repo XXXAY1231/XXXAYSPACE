@@ -2,7 +2,7 @@ import Key from "../i18nKey-runtime.mjs";
 import type { Translation } from "../translation.ts";
 
 export const zh_CN: Translation = {
-	[Key.home]: "主页",
+	[Key.home]: "首页",
 	[Key.about]: "关于",
 	[Key.archive]: "归档",
 	[Key.archiveGroup]: "归档分组",
@@ -356,4 +356,22 @@ export const zh_CN: Translation = {
 	[Key.lightDarkMode]: "浅色/深色模式",
 	[Key.resetToDefault]: "恢复默认",
 	[Key.goToAboutPage]: "前往关于页",
+	[Key.garden]: "知识花园",
+	[Key.life]: "生活",
+	[Key.love]: "恋爱",
+	[Key.media]: "影音鉴赏",
+	[Key.selectedProjects]: "精选项目",
+	[Key.researchInterest]: "研究兴趣",
+	[Key.viewAll]: "查看全部",
+	[Key.projectDetail]: "项目详情",
+	[Key.allSections]: "全部栏目",
+	[Key.sectionEmpty]: "暂无已发布内容。",
+	[Key.privateSpaceNotice]: "私人空间尚未开放，本站不展示任何私密记录。",
+	[Key.searchPublic]: "搜索公开内容",
+	[Key.searchHint]: "输入关键词，搜索项目、笔记及文章。",
+	[Key.searching]: "搜索中…",
+	[Key.searchNoResults]: "未找到匹配结果",
+	[Key.searchFailed]: "搜索索引暂不可用，已尝试本地内容检索。",
+	[Key.projectBackground]: "项目概述",
 };
+

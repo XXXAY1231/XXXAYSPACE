@@ -11,9 +11,14 @@ import PageHeader from "@components/atoms/display/PageHeader.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { siteSections, type SectionKey } from "@/data/site-sections";
 import { getCategoryList } from "@utils/content-utils";
 
 const categories = await getCategoryList();
+const sections = [...Object.keys(siteSections) as SectionKey[], null].map(section => ({
+	title: section ? i18n(siteSections[section].title) : i18n(I18nKey.uncategorized),
+	categories: categories.filter(c => c.section === section),
+})).filter(section => section.categories.length);
 const totalPosts = categories.reduce(
 	(sum, category) => sum + category.count,
 	0,
@@ -28,9 +33,11 @@ const categorySummary = `${categories.length} ${i18n(I18nKey.categoriesCount)} Â
 			title={i18n(I18nKey.categories)}
 				subtitle={categorySummary}
 		/>
-		{categories.length > 0 && (
-			<ul class="category-index__list">
-				{categories.map((category) => (
+		{categories.length > 0 && sections.map((section) => (
+			<section class="category-index__section">
+				<h2>{section.title}</h2>
+				<ul class="category-index__list">
+				{section.categories.map((category) => (
 					<li>
 						<a class="category-index__row m3-state-layer" href={category.url}>
 							<MetaIcon icon="material-symbols:folder-outline-rounded" />
@@ -41,7 +48,8 @@ const categorySummary = `${categories.length} ${i18n(I18nKey.categoriesCount)} Â
 					</li>
 				))}
 			</ul>
-		)}
+			</section>
+		))}
 		{categories.length === 0 && (
 			<div class="category-index__empty">
 				<span>{i18n(I18nKey.noData)}</span>
@@ -55,6 +63,14 @@ const categorySummary = `${categories.length} ${i18n(I18nKey.categoriesCount)} Â
 
 .category-index
 	display: block
+
+	&__section
+		margin-top: var(--m3e-space-4)
+		> h2
+			font: var(--m3e-type-title-large)
+			font-weight: 700
+			color: var(--primary)
+			margin-bottom: var(--m3e-space-3)
 
 	&__list
 		display: grid

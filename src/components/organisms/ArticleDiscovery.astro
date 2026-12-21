@@ -4,6 +4,7 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import type { PostForList } from "@utils/content-utils";
+import { resolveArticleCategory } from "@utils/article-categories";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
 import { getPostUrlBySlug } from "@utils/url-utils";
 
@@ -44,7 +45,7 @@ const hasRandom = random.length > 0;
 								href={article.url ?? getPostUrlBySlug(article.slug)}
 								title={article.data.title}
 								published={formatDateToYYYYMMDD(article.data.published)}
-								category={article.data.category}
+								category={resolveArticleCategory(article.data.section, article.data.category)?.name ?? null}
 								lane="related"
 							/>
 						))}
@@ -67,7 +68,7 @@ const hasRandom = random.length > 0;
 								href={article.url ?? getPostUrlBySlug(article.slug)}
 								title={article.data.title}
 								published={formatDateToYYYYMMDD(article.data.published)}
-								category={article.data.category}
+								category={resolveArticleCategory(article.data.section, article.data.category)?.name ?? null}
 								lane="random"
 							/>
 						))}

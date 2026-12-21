@@ -32,6 +32,11 @@ import { pruneUnavailableNavLinks } from "../utils/nav-utils.ts";
  * 无论哪种来源，指向已关闭功能页面的入口都会在 `navBarConfig` 处被裁掉。
  */
 export const LinkPresets: Record<string, NavBarLink> = {
+    Garden: { name: i18n(I18nKey.garden), url: "/garden/", icon: "material-symbols:auto-stories-outline-rounded", pageKey: "garden" },
+    Life: { name: i18n(I18nKey.life), url: "/life/", icon: "material-symbols:photo-library-outline-rounded", pageKey: "life" },
+    Love: { name: i18n(I18nKey.love), url: "/love/", icon: "material-symbols:favorite-outline-rounded", pageKey: "love" },
+    Media: { name: i18n(I18nKey.media), url: "/media/", icon: "material-symbols:movie-outline-rounded", pageKey: "media" },
+
 	Home: {
 		name: i18n(I18nKey.home),
 		url: "/",
@@ -138,32 +143,10 @@ export const LinkPresets: Record<string, NavBarLink> = {
 };
 
 const defaultNavBarConfig: NavBarConfig = {
-	links: [
-		LinkPresets.Home,
-		LinkPresets.Archive,
-		LinkPresets.Friends,
-		LinkPresets.Moments,
-		LinkPresets.Anime,
-		LinkPresets.Compass,
-		LinkPresets.Albums,
-		{
-			name: i18n(I18nKey.more),
-			icon: "material-symbols:apps-rounded",
-			children: [
-				LinkPresets.Timeline,
-				LinkPresets.Projects,
-				LinkPresets.Devices,
-				LinkPresets.Games,
-				LinkPresets.Skills,
-				// 分类/标签入口不进导航菜单（避免菜单项过多），预设已登记指向独立页面，
-				// 需要时取消注释即可
-				// LinkPresets.Categories,
-				// LinkPresets.Tags,
-				LinkPresets.About,
-				LinkPresets.GitHub,
-			],
-		},
-	],
+    links: [
+        LinkPresets.Home, LinkPresets.Projects, LinkPresets.Garden,
+        LinkPresets.Life, LinkPresets.Love, LinkPresets.Media, LinkPresets.Friends, LinkPresets.About,
+    ],
 };
 
 import { resolveI18nText } from "../utils/i18n-utils.ts";
